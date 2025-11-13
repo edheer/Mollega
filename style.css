@@ -1,0 +1,105 @@
+/* Definieer de WUR-kleuren */
+:root {
+    --wur-groen: #4CAF50;
+    --donker-tekst: #333;
+    --licht-grijs: #f4f4f4;
+    --succes-groen: #28a745;
+    --fout-rood: #dc3545;
+    --info-blauw: #007bff;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background-color: var(--licht-grijs);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    margin: 0;
+}
+
+.login-container {
+    background-color: white;
+    padding: 40px;
+    border-radius: 8px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+    text-align: center;
+    width: 350px;
+}
+
+h1 {
+    color: var(--wur-groen);
+    margin-bottom: 10px;
+}
+
+p {
+    color: var(--donker-tekst);
+    margin-bottom: 25px;
+}
+
+/* --- NIEUWE STYLES VOOR DE CODE VELDEN --- */
+.code-inputs {
+    display: flex;
+    justify-content: center;
+    gap: 10px; /* Ruimte tussen de velden */
+    margin-bottom: 20px;
+}
+
+.code-box {
+    width: 50px;
+    height: 60px;
+    font-size: 24px;
+    text-align: center;
+    border: 2px solid #ccc;
+    border-radius: 6px;
+    /* Verwijder de pijltjes bij nummer-invoer */
+    -moz-appearance: textfield;
+}
+
+.code-box:focus {
+    border-color: var(--wur-groen);
+    outline: none;
+    box-shadow: 0 0 5px rgba(76, 175, 80, 0.5);
+}
+
+input::-webkit-outer-spin-button,
+input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+/* --- EINDE NIEUWE STYLES --- */
+
+
+#check-knop {
+    width: 100%;
+    padding: 12px;
+    background-color: var(--wur-groen);
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 16px;
+    font-weight: bold;
+    transition: background-color 0.3s;
+}
+
+#check-knop:hover {
+    background-color: #45a049;
+}
+
+#resultaat {
+    margin-top: 20px;
+    font-weight: bold;
+}
+
+#resultaat.succes {
+    color: var(--succes-groen);
+}
+
+#resultaat.fout {
+    color: var(--fout-rood);
+}
+
+#resultaat.info {
+    color: var(--info-blauw);
+}

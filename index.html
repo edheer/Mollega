@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WUR Toegangssysteem</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+    <div class="login-container">
+        <h1 id="fase-titel"></h1>
+        <p id="fase-instructie"></p>
+        
+        <div class="code-inputs">
+            <input type="text" class="code-box" maxlength="1" required>
+            <input type="text" class="code-box" maxlength="1" required>
+            <input type="text" class="code-box" maxlength="1" required>
+            <input type="text" class="code-box" maxlength="1" required>
+        </div>
+        
+        <button id="check-knop">Controleer Code</button>
+        
+        <p id="resultaat"></p>
+    </div>
+
+    <script>
+        // DOM Elementen
+        const faseTitel = document.getElementById('fase-titel');
+        const faseInstructie = document.getElementById('fase-instructie');
+        const codeBoxes = document.querySelectorAll('.code-box');
+        const checkKnop = document.getElementById('check-knop');
+        const resultaatVeld = document.getElementById('resultaat');
+
+        // State Management
+        let currentPhase = 1;
+        const maxPhase = 3;
+
+        // Functie om de UI bij te werken voor de huidige fase
+        function updateUIForPhase() {
+            faseTitel.textContent = `WUR Toegangssysteem - Fase ${currentPhase}`;
+            faseInstructie.textContent = `Voer de code voor fase ${currentPhase} in.`;
+            resultaatVeld.textContent = ''; // Maak resultaatveld leeg
+            codeBoxes.forEach(box => box.value = ''); // Maak invoervelden leeg
+            codeBoxes[0].focus(); // Zet cursor in het eerste veld
+        }
+
+        // Automatisch springen tussen velden
+        codeBoxes.forEach((box, index) => {
+            box.addEventListener('keydown', (e) => {
+                if (e.key === 'Backspace' && box.value === '' && index > 0) {
+                    codeBoxes[index - 1].focus();
+                }
+            });
+            box.addEventListener('input', () => {
+                if (box.value.length === box.maxLength && index < codeBoxes.length - 1) {
+                    codeBoxes[index + 1].focus();
+                }
+            });
+        });
+
+        // Event listener voor de knop
+        checkKnop.addEventListener('click', async () => {
+            let ingevoerdeCode = Array.from(codeBoxes).map(box => box.value).join('');
+            
+            if (ingevoerdeCode.length < 4) {
+                resultaatVeld.textContent = 'Voer een volledige code in.';
+                resultaatVeld.className = 'fout';
+                return;
+            }
+
+            resultaatVeld.textContent = 'Bezig met controleren...';
+            resultaatVeld.className = 'info';
+
+            const response = await fetch('/check-code', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ code: ingevoerdeCode, phase: currentPhase }),
+            });
+
+            const data = await response.json();
+
+            resultaatVeld.textContent = data.message;
+            if (data.correct) {
+                resultaatVeld.className = 'succes';
+                
+                if (currentPhase < maxPhase) {
+                    setTimeout(() => {
+                        currentPhase++;
+                        updateUIForPhase();
+                    }, 1500);
+                } else {
+                    checkKnop.disabled = true;
+                    codeBoxes.forEach(box => box.disabled = true);
+                    faseInstructie.textContent = 'Je bent succesvol ingelogd.';
+                }
+            } else {
+                resultaatVeld.className = 'fout';
+                setTimeout(() => {
+                    codeBoxes.forEach(box => box.value = '');
+                    codeBoxes[0].focus();
+                }, 1000);
+            }
+        });
+
+        // Initialiseer de pagina
+        updateUIForPhase();
+    </script>
+
+</body>
+</html>
